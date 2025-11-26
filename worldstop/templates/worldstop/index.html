@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+          <div class="paginator glass">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{search}}{% endif %}"><i class="fa-solid fa-arrow-left  mx-2"></i></a>
+      {% endif %}
+
+      {% for p in paginator.page_range %}
+        {% if p >= page_obj.number|add:-2 and p <= page_obj.number|add:2 %}
+          <a href="?page={{p}}{% if search %}&search={{search}}{% endif %}" 
+          {% if page_obj.number == p %} class="text-warning" {% endif %}
+          >{{ p }}</a>
+        {% endif %}
+      {% endfor %}
+      
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{search}}{% endif %}"><i class="fa-solid fa-arrow-right  mx-2"></i></a>
+      {% endif %}
+     
+    </div>
+
+<!-- Hero banner -->
+      {% for item in posts %}
+        
+        
+          {% include "worldstop/include_post.html" with post=item %}
+        
+        {% endfor %}
+        
+{% endblock %}
+

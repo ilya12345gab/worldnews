@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+
+{% block content %}
+<style>
+    :root {
+      --bg: #0f1115;
+      --card: #161922;
+      --text: #e7e9ee;
+      --muted: #a8b0c2;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --danger: #ef4444;
+      --border: #232836;
+      --chip-bg: #1e2230;
+      --shadow: 0 10px 25px rgba(0,0,0,.3);
+      --radius: 16px;
+      --content-max: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; height: auto; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100svh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Заливка фона под действием параллакса (покрывает очень длинные страницы) */
+    .bg-fill {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(1400px 700px at 80% -10%, #1a2031 0%, transparent 55%),
+        radial-gradient(1600px 800px at 10% 110%, #1a2031 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, #0c0e12 100%);
+    }
+
+    /* Слои параллакса */
+    .parallax { position: fixed; inset: -45vmax; z-index: -1; pointer-events: none; overflow: hidden; }
+    .layer { position: absolute; width: 56vmax; height: 56vmax; border-radius: 50%; filter: blur(70px); opacity: .14; mix-blend-mode: screen; will-change: transform; }
+    .l1 {
+      background:
+        radial-gradient(circle at 30% 30%, var(--accent) 0%, transparent 60%),
+        radial-gradient(circle at 70% 70%, var(--accent-2) 0%, transparent 60%);
+      top: -10vmax; left: -8vmax;
+    }
+    .l2 {
+      background:
+        radial-gradient(circle at 40% 60%, #22c55e 0%, transparent 60%),
+        radial-gradient(circle at 70% 30%, var(--accent) 0%, transparent 60%);
+      bottom: -12vmax; right: -10vmax; opacity: .12; width: 46vmax; height: 46vmax;
+    }
+    .l3 {
+      background:
+        radial-gradient(circle at 60% 40%, var(--accent-2) 0%, transparent 60%),
+        radial-gradient(circle at 20% 70%, #22c55e 0%, transparent 60%);
+      top: 40vh; right: 15vw; opacity: .10; width: 52vmax; height: 52vmax;
+    }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 100; backdrop-filter: saturate(1.2) blur(10px); background: linear-gradient(180deg, rgba(15,17,21,0.9), rgba(15,17,21,0.7)); border-bottom: 1px solid var(--border); }
+    .header-wrap { max-width: var(--content-max); margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .brand__logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow); font-weight: 800; }
+    .brand__name { font-weight: 800; letter-spacing: .4px; }
+    .top-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+    .top-nav__link { color: var(--muted); text-decoration: none; padding: 10px 12px; border-radius: 10px; transition: .2s ease; }
+    .top-nav__link:hover { color: var(--text); background: var(--chip-bg); }
+    .btn { appearance: none; border: 0; cursor: pointer; padding: 10px 14px; border-radius: 12px; background: var(--accent); color: white; font-weight: 700; box-shadow: var(--shadow); transition: transform .08s ease; }
+    .btn:active { transform: translateY(1px); }
+    .hamburger { display: none; background: var(--chip-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; color: var(--text); }
+
+    /* Layout */
+    .container { max-width: var(--content-max); margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+
+    /* Sidebar */
+    .aside { position: sticky; top: 84px; display: grid; gap: 16px; }
+
+    /* Hot news */
+    .hot { background: linear-gradient(135deg, rgba(239,68,68,.2), rgba(139,92,246,.12)); border: 1px solid color-mix(in oklab, var(--danger) 40%, var(--border)); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .hot__badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12px; background: linear-gradient(135deg, var(--danger), #f97316); color: #fff; border-radius: 999px; margin: 12px 12px 0; width: max-content; box-shadow: 0 6px 16px rgba(239,68,68,.35); }
+    .hot__media { position: relative; height: 160px; overflow: hidden; border-top-left-radius: var(--radius); border-top-right-radius: var(--radius); }
+    .hot__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hot__body { padding: 12px; }
+    .hot__title { margin: 0 0 6px; font-size: 18px; }
+    .hot__meta { color: var(--muted); font-size: 12px; }
+    .hot__link { display: inline-flex; margin-top: 10px; text-decoration: none; color: #fff; background: linear-gradient(135deg, var(--danger), #f97316); padding: 8px 12px; border-radius: 12px; }
+
+    /* Similar list — revamped links */
+    .similar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .similar__header { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    .similar__list { list-style: none; padding: 8px 6px 10px; margin: 0; display: grid; gap: 6px; }
+    .similar__item { list-style: none; }
+    .link-plain { color: inherit; text-decoration: none; }
+    .similar__item > a {
+      display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center;
+      padding: 10px; border-radius: 14px; text-decoration: none; color: inherit; outline: none;
+      border: 1px solid transparent;
+      transition: border-color .15s ease, background .15s ease, transform .08s ease;
+    }
+    .similar__item > a:hover { background: #1b2030; border-color: #2a3042; }
+    .similar__item > a:active { transform: translateY(1px); }
+    .similar__item > a:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 40%, transparent); }
+    .similar__thumb { width: 96px; height: 70px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); }
+    .similar__title { margin: 0 0 4px; font-size: 15px; line-height: 1.25; }
+    .similar__title::after {
+      content: ""; display: inline-block; width: .45em; height: .45em; margin-left: .4em;
+      border-right: 2px solid currentColor; border-top: 2px solid currentColor;
+      transform: rotate(45deg) translateY(-1px); opacity: .5;
+    }
+    .similar__meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
+    /* Article */
+    .article { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .article__cover { position: relative; }
+    .article__img { display: block; width: 100%; height: min(52vh, 460px); object-fit: cover; }
+    .article__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 85%); }
+    .article__head { padding: 18px; border-bottom: 1px solid var(--border); }
+    .breadcrumbs { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+    .breadcrumbs a { color: inherit; text-decoration: none; }
+    .article__title { margin: 8px 0 6px; font-size: clamp(22px, 3.2vw, 34px); line-height: 1.2; }
+    .article__meta { color: var(--muted); font-size: 13px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .article__body { padding: 18px; display: grid; gap: 14px; }
+    .article__body p { margin: 0; line-height: 1.7; }
+    .article__body h2 { margin: 10px 0 4px; font-size: 20px; }
+    .article__figure { margin: 8px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .article__figure img { width: 100%; height: auto; display: block; }
+    .article__figcap { margin: 0; padding: 8px 12px; background: var(--chip-bg); color: var(--muted); font-size: 12px; }
+
+    .pullquote { margin: 8px 0; padding: 14px; border-left: 3px solid var(--accent-2); background: #1a2031; border-radius: 8px; font-size: 16px; color: #e9eaf1; }
+
+    .article__footer { padding: 16px 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 6px 10px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--border); color: var(--muted); font-size: 12px; text-decoration: none; }
+    .share { margin-left: auto; display: inline-flex; gap: 8px; }
+    .icon-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--chip-bg); color: var(--text); border-radius: 12px; padding: 8px 10px; cursor: pointer; transition: .2s ease; text-decoration: none; }
+    .icon-btn:hover { background: #262b3b; }
+
+    .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .pager a { display: block; padding: 12px; border: 1px solid var(--border); background: var(--chip-bg); color: var(--text); text-decoration: none; border-radius: 12px; }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--border); background: rgba(0,0,0,.15); margin-top: 26px; }
+    .footer-wrap { max-width: var(--content-max); margin: 0 auto; padding: 28px 20px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 18px; }
+    .footer-col h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .footer-col p, .footer-col a { color: var(--text); opacity: .9; text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+      .aside { position: static; }
+    }
+    @media (max-width: 768px) {
+      .hamburger { display: inline-flex; }
+      .top-nav__link { display: none; }
+      .top-nav.open .top-nav__link { display: inline-flex; }
+      .article__img { height: 38vh; }
+    }
+    @media (max-width: 520px) {
+      .brand__name { font-size: 14px; }
+      .brand__logo { width: 32px; height: 32px; }
+      .article__title { font-size: 20px; }
+    }
+
+
+
+
+
+
+
+
+
+
+
+  </style>
+    {% comment %} <!-- Боковая панель слева -->
+    <aside class="aside" aria-label="Похожее и горячее">
+      <!-- Блок горячих новостей -->
+      <section class="hot" aria-label="Горячая новость">
+        <a class="link-plain" href="#">
+          <div class="hot__media" aria-hidden="true">
+            <img class="hot__img" src="https://images.unsplash.com/photo-1551836022-4c4c79ecde51?q=80&w=1200&auto=format&fit=crop" alt="Горячая новость — иллюстрация" />
+          </div>
+          <div class="hot__body"> {% endcomment %}
+            
+            {% comment %} <h3 class="hot__title">{{ post.title }}</h3>
+            <div class="hot__meta"><time datetime="2025-11-10">{{ post.published_date }}</time></div>
+        
+          </div>
+        </a>
+      </section> {% endcomment %}
+
+      
+
+       <div class="mb-4 text-light">
+                            {% for tag in post.tag.all %}
+                                <a href="#" class="badge bg-primary me-1 exo text-decoration-none" role="button">
+                                    {{ tag.title }}
+                                </a>                        
+                            {% endfor %}
+                            </div>
+    <!-- Статья ПРАВА -->
+    {% comment %} <article class="article" id="article" itemscope itemtype="https://schema.org/NewsArticle">
+      <div class="article__cover" aria-hidden="true">
+        <img class="article__img" src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1600&auto=format&fit=crop" alt="Обложка новости" itemprop="image" />
+        <div class="article__overlay"></div>
+      </div> {% endcomment %}
+
+                          
+
+             <div class="mb-4">
+                        {% if post.body_picture %}
+                            <img src="{{post.body_picture.url  }}" width="50%" height="auto"  class="img-fluid rounded shadow" alt="{{ post.title }}">
+                        
+                            <figcaption class="text-light small mt-2 text-center">
+                                <h5><i class="fas fa-info-circle me-2"></i>Заголовок статьи</h5>
+                                {{ post.title }}
+                            </figcaption>
+                        {% endif %}
+                    </div>
+
+
+      <div class="alert alert-info mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Краткое описание статьи</h5>
+                        <p class="mb-0 exo">
+                            {{ post.shot_description }}
+                        </p>
+                    </div>
+
+                    <!-- Основной текст статьи -->
+                    <div class="article-content">
+                            <h5><i class="fas fa-info-circle me-2"></i>Основной текст статьи</h5>
+                        <p class="text-light exo">
+                            {{ post.full_description }}
+                        </p>
+
+                   <div class="row g-3 my-2 text-light bg-dark rounded px-2">
+                            <div class="col-md-6 mt-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Автор:</span>
+                                    <span class="ms-2 exo">{{post.author.username}}</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Дата публикации:</span>
+                                    <span class="ms-2 exo">{{ post.published_date }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Просмотры:</span>
+                                    <span class="ms-2 exo">{{ post.views }}</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span class="exo">Категория:</span>
+                                    <a class="badge bg-primary ms-1 exo text-decoration-none" role="button"
+                                     href="{% url "category" post.category.slug %}">
+                                        {{ post.category.title }}
+                                    </a>
+                                </div>
+                            </div>
+
+
+                <section class="mt-5 rounded p-4 shadow glass">
+                    <h3 class="text-warning mb-4 exo">Комментарии ({{ comments.count }})</h3>
+                    
+                    <!-- Форма добавления комментария -->
+                    <div class="mb-4">
+                        <h5 class="text-light exo">Оставить комментарий:</h5>
+                        <form action="" method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{form.text}}
+                            </div>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-paper-plane me-1"></i>Отправить
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Список комментариев -->
+                    <div class="comments-list">
+                        {% for comment in comments %}
+                            <div class="comment mb-3 p-3 bg-dark rounded">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong class="text-info">{{ comment.author }}</strong>
+                                </div>
+                                <p class="mb-2 text-light exo">{{ comment.text }}</p>
+                                <p class="mb-0 text-secondary exo">{{ comment.date }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+      <footer class="article__footer">
+        
+        <div class="share" aria-label="Поделиться">
+          <a class="icon-btn" href="https://vk.com/club234083942" aria-label="Поделиться в VK">VK</a>
+        </div>
+        
+      </footer>
+    </article>
+
+    <script>
+      // Mobile menu toggle
+      const menuToggle = document.getElementById('menuToggle');
+      const topNav = document.getElementById('topNav');
+      menuToggle?.addEventListener('click', () => {
+        const open = topNav.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+
+      // Theme toggle
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : (current === 'dark' ? '' : 'light');
+        document.documentElement.setAttribute('data-theme', next);
+        themeToggle.setAttribute('aria-pressed', String(next === 'dark'));
+      });
+
+      // Copy link
+      document.getElementById('copyLink')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try { await navigator.clipboard.writeText(location.href); alert('Ссылка скопирована'); } catch {}
+      });
+
+      // Parallax: mouse + scroll
+      (function(){
+        const l1 = document.getElementById('l1');
+        const l2 = document.getElementById('l2');
+        const l3 = document.getElementById('l3');
+        let mx=0,my=0, tx=0, ty=0; const lerp=(a,b,t)=>a+(b-a)*t;
+        const update = () => {
+          tx = lerp(tx, mx, 0.06);
+          ty = lerp(ty, my, 0.06);
+          const sy = window.scrollY || 0;
+          if(l1) l1.style.transform = translate3d(${tx*22}px, ${ty*10 + sy*0.03}px, 0);
+          if(l2) l2.style.transform = translate3d(${tx*-26}px, ${ty*-14 + sy*0.05}px, 0);
+          if(l3) l3.style.transform = translate3d(${tx*12}px, ${ty*-18 + sy*0.04}px, 0);
+          requestAnimationFrame(update);
+        };
+        window.addEventListener('mousemove', (e)=>{
+          const cx=innerWidth/2, cy=innerHeight/2; mx=(e.clientX-cx)/cx; my=(e.clientY-cy)/cy;
+        }, { passive: true });
+        requestAnimationFrame(update);
+      })();
+    </script>
+    <script src= "{% static 'worldstop/js/main.js' %}" ></script>
+  <script src= "{% static 'worldstop/js/components.js' %}"></script>
+{% endblock content %}
+{% comment %} {% block content %}
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Основная статья -->
+            <div class="col-lg-8">
+                <article class="rounded p-4 shadow glass">
+                    <!-- Заголовок статьи -->
+                    <header class="mb-4">
+                        <h2 class="fw-bold text-light mb-3">
+                            {{ post.title }}
+                        </h2>
+                        
+
+                        <div class="mb-4">
+                        {% if post.body_picture %}
+                            <img src="{{post.body_picture.url}}" class="img-fluid rounded shadow" alt="{{ post.title }}">
+                        
+                            <figcaption class="text-light small mt-2 text-center">
+                                {{ post.title }}
+                            </figcaption>
+                        {% endif %}
+                    </div>
+                        <!-- Теги -->
+                        <div class="mb-4 text-light">
+                            {% for tag in post.tag.all %}
+                                <a href="#" class="badge bg-primary me-1 exo text-decoration-none" role="button">
+                                    {{ tag.title }}
+                                </a>                        
+                            {% endfor %}
+                        </div>
+
+                    </header>
+
+                  
+                
+                    <!-- Основной текст статьи -->
+                    <div class="alert alert-info mb-4">
+                         <h5><i class="fas fa-info-circle me-2"></i>Полное описание</h5>
+                        <p class="mb-0 exo">
+                            {{ post.full_description }}
+                        </p>
+                        <!-- Метаинформация -->
+                        <div class="row g-3 my-2 text-light bg-dark rounded px-2">
+                            <div class="col-md-6 mt-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Автор:</span>
+                                    <span class="ms-2 exo">{{post.author.username}}</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Дата публикации:</span>
+                                    <span class="ms-2 exo">{{ post.published_date }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class=" exo">Просмотры:</span>
+                                    <span class="ms-2 exo">{{ post.views }}</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <span class="exo">Категория:</span>
+                                    <a class="badge bg-primary ms-1 exo text-decoration-none" role="button"
+                                     href="{% url "category" post.category.slug %}">
+                                        {{ post.category.title }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    
+
+
+                    </div>
+
+                </article>
+
+                <!-- Комментарии -->
+                <section class="mt-5 rounded p-4 shadow glass">
+                    <h3 class="text-warning mb-4 exo">Комментарии ({{ comments.count }})</h3>
+                    
+                    <!-- Форма добавления комментария -->
+                    <div class="mb-4">
+                        <h5 class="text-light exo">Оставить комментарий:</h5>
+                        <form action="" method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{form.text}}
+                            </div>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-paper-plane me-1"></i>Отправить
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Список комментариев -->
+                    <div class="comments-list">
+                        {% for comment in comments %}
+                            <div class="comment mb-3 p-3 bg-dark rounded">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong class="text-info">{{ comment.author }}</strong>
+                                </div>
+                                <p class="mb-2 text-light exo">{{ comment.text }}</p>
+                                <p class="mb-0 text-secondary exo">{{ comment.date }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Боковая панель -->
+            <div class="col-lg-4">
+                <!-- Похожие статьи -->
+                <div class="rounded p-4 shadow mb-4 glass">
+                    <h4 class="text-light mb-3">Похожие статьи</h4>
+                    
+                    {% for item in rel_posts %}
+                    <!-- Похожая статья 1 -->
+                    <div class="card bg-dark border-secondary mb-3">
+                        <div class="row g-0" style="height: 130px; overflow: hidden; font-size:10px">
+                            <div class="col-4">
+                                <img src="{{ item.anons_picture.url }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="The Witcher 3">
+                            </div>
+                            <div class="col-6 d-flex align-items-center">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title mb-1">
+                                        <a href="{% url "post" item.slug %}" class="text-light text-decoration-none exo w-100">{{ item }}</a>
+                                    </h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="text-center">
+                        <a href="all-posts.html" class="btn btn-outline-light btn-sm">
+                            Все новости
+                        </a>
+                    </div>
+                </div>
+
+            
+               
+                <!-- Последние новости -->
+                <div class="glass rounded p-4 shadow mb-4">
+                    <h4 class="text-light mb-3">Последние новости</h4>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for p in last_post %}
+                            <div class="list-group-item bg-dark border-secondary text-light p-2 mb-2 rounded">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <h6 class="mb-1 text-truncate">
+                                        <a href="{% url "post" p.slug %}" class="text-light text-decoration-none exo">{{ p.title }}</a>
+                                    </h6>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+
+                    </div>
+
+            
+
+
+
+               
+            </div>
+        </div>
+    </div>
+
+{% endblock content %} {% endcomment %}

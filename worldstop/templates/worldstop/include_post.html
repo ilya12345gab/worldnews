@@ -1,0 +1,25 @@
+<article class="news-card" data-cat="politics world" id="news-1">
+      <div class="news-card__media">
+        <img class="news-card__img" src="{{ post.anons_picture.url }}" alt="Флаги стран на международном форуме" />
+      </div>
+      <div class="news-card__body">
+        <header class="news-card__header">
+          <h2 class="news-card__title"><a class="link-plain" href="#">{{ post.title }}</a></h2>
+          <div class="news-card__meta">
+            <span class="meta__item"><time datetime="2025-10-27">{{ post.published_date }}</time></span>
+            <span class="meta__dot"></span>
+            <span class="meta__item">Автор: <a class="link-plain" href="#">{{post.author.username}}</a></span>
+          </div>
+        </header>
+        <p class="news-card__desc">{{ post.full_description }}</p>
+        <footer class="news-card__footer">
+          <div class="news-card__stats">
+            <span data-views>Количество комментариев  {{ post.views }} 👀</span>
+            <span class="meta__dot"></span>
+           
+          </div>
+          
+          <a class="read-btn" href="{% url "post" post.slug %}">Читать</a>
+        </footer>
+      </div>
+    </article>
